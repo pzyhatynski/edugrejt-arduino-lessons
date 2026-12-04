@@ -1,0 +1,86 @@
+
+const int redLed = 9;
+const int yellowLed = 10;
+const int greenLed = 11;
+
+const int buzzer = 7;
+
+const int whiteLed1 = 8;
+const int whiteLed2 = 12;
+
+const int button1 = 5;
+const int button2 = 6;
+
+void setup() {
+  pinMode(redLed, OUTPUT);
+  pinMode(yellowLed, OUTPUT);
+  pinMode(greenLed, OUTPUT);
+
+  pinMode(buzzer, OUTPUT);
+
+  pinMode(whiteLed1, OUTPUT);
+  pinMode(whiteLed2, OUTPUT);
+
+  pinMode(button1, INPUT_PULLUP);
+  pinMode(button2, INPUT_PULLUP);
+
+  // NEW - Initialize random generator
+  randomSeed(analogRead(A0));
+}
+
+void loop() {
+
+  // RED LED
+  digitalWrite(redLed, HIGH);
+  digitalWrite(buzzer, HIGH);
+  delay(100);
+  digitalWrite(buzzer, LOW);
+  delay(900);
+  digitalWrite(redLed, LOW);
+
+  // YELLOW LED
+  digitalWrite(yellowLed, HIGH);
+  digitalWrite(buzzer, HIGH);
+  delay(100);
+  digitalWrite(buzzer, LOW);
+  delay(900);
+  digitalWrite(yellowLed, LOW);
+
+  // NEW - Random waiting time
+  delay(random(1000, 4000));
+
+  // GREEN LED - START
+  digitalWrite(greenLed, HIGH);
+  digitalWrite(buzzer, HIGH);
+  delay(100);
+  digitalWrite(buzzer, LOW);
+
+  // Both players can press their buttons
+  digitalWrite(whiteLed1, HIGH);
+  digitalWrite(whiteLed2, HIGH);
+
+  int winner = 0;
+
+  // Wait for one of the players
+  while (winner == 0) {
+
+    if (digitalRead(button1) == LOW) {
+      winner = 1;
+      digitalWrite(whiteLed2, LOW);
+    }
+    else if (digitalRead(button2) == LOW) {
+      winner = 2;
+      digitalWrite(whiteLed1, LOW);
+    }
+  }
+
+  // End of round
+  digitalWrite(greenLed, LOW);
+
+  delay(1500);
+
+  digitalWrite(whiteLed1, LOW);
+  digitalWrite(whiteLed2, LOW);
+
+  delay(1000);
+}
