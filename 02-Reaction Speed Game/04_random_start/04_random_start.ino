@@ -1,3 +1,8 @@
+// Lesson objectives:
+// - Understand pseudo-random numbers.
+// - Learn how random() and randomSeed() work.
+// - Introduce analogRead() as a source of randomness.
+// - Make the beginning of each round unpredictable.
 
 const int redLed = 9;
 const int yellowLed = 10;
@@ -8,8 +13,8 @@ const int buzzer = 7;
 const int whiteLed1 = 8;
 const int whiteLed2 = 12;
 
-const int button1 = 5;
-const int button2 = 6;
+const int button1 = 2;
+const int button2 = 3;
 
 void setup() {
   pinMode(redLed, OUTPUT);

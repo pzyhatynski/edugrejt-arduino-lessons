@@ -1,3 +1,9 @@
+// Lesson objectives:
+// - Understand how an active buzzer works.
+// - Control a buzzer using digitalWrite().
+// - Combine light and sound signals.
+// - Use different delays to control signal duration.
+
 const int redLed = 9;
 const int yellowLed = 10;
 const int greenLed = 11;

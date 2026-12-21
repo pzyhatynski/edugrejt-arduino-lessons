@@ -1,3 +1,9 @@
+// Lesson objectives:
+// - Configure buttons using INPUT_PULLUP.
+// - Read digital inputs using digitalRead().
+// - Introduce if and else if statements.
+// - Use a while loop to wait for an event.
+// - Create a two-player reaction game.
 
 const int redLed = 9;
 const int yellowLed = 10;
@@ -8,8 +14,8 @@ const int buzzer = 7;
 const int whiteLed1 = 8;
 const int whiteLed2 = 12;
 
-const int button1 = 5;
-const int button2 = 6;
+const int button1 = 2;
+const int button2 = 3;
 
 void setup() {
   pinMode(redLed, OUTPUT);
@@ -55,6 +61,7 @@ void loop() {
 
   int winner = 0;
 
+  // Wait for one of the players
   while (winner == 0) {
 
     if (digitalRead(button1) == LOW) {

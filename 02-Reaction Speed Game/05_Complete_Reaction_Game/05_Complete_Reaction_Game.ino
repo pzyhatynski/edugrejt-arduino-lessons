@@ -1,3 +1,7 @@
+// Lesson objectives:
+// - Introduce Serial communication.
+// - Display game information in the Serial Monitor.
+// - Combine all previous concepts into a complete reaction game.
 
 const int redLed = 9;
 const int yellowLed = 10;
@@ -8,8 +12,8 @@ const int buzzer = 7;
 const int whiteLed1 = 8;
 const int whiteLed2 = 12;
 
-const int button1 = 5;
-const int button2 = 6;
+const int button1 = 2;
+const int button2 = 3;
 
 void setup() {
   pinMode(redLed, OUTPUT);

@@ -1,7 +1,13 @@
-/////Cel lekcji: uczeń buduje prostą sygnalizację świetlną z trzech LED-ów, 
-/////poznaje zmienne przechowujące numery pinów
-////uczy się sterować kilkoma wyjściami Arduino.
+// Lesson objectives:
+// - Build a simple traffic light using three LEDs.
+// - Learn how to store pin numbers in variables.
+// - Control multiple Arduino outputs.
 
+// Useful Comments:
+//  - Use 220-330 resistor for each LED
+
+const int redLed = 9;
+const int yellowLed = 10;
 const int greenLed = 11;
 
 void setup() {
