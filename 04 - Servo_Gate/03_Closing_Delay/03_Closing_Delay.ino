@@ -1,3 +1,10 @@
+//- Measuring elapsed time using millis().
+//Remembering the time of the last object detection.
+//Introducing non-blocking delayed closing.
+//Continuing to monitor the infrared sensor while waiting.
+
+
+
 #include <Servo.h>
 
 Servo gateServo;
