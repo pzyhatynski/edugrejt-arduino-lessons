@@ -1,0 +1,472 @@
+EDUGREJT LABS
+PROJECT 04 - ARDUINO MINI PINBALL GAME
+======================================
+
+All six lessons in order, written for beginners using a classic Arduino Uno.
+Each CODE section is a separate, complete sketch: copy only that section
+into Arduino IDE. This combined TXT file is a teaching reference, not a
+single compilable sketch. Do not copy all six code sections into one .ino.
+
+PIN ASSIGNMENTS
+---------------
+Servo 1 signal:       D3
+Potentiometer 1:      A0
+Servo 2 signal:       D7
+Potentiometer 2:      A1
+Passive buzzer:       D9
+HC-SR04 TRIG:         D10
+HC-SR04 ECHO:         D11
+Red LED:              D4
+
+HARDWARE NOTES
+--------------
+- Use a regulated external 5V supply rated for the servos; join its GND
+  to Arduino GND. Do not connect its positive output to the Uno's USB 5V rail.
+- Connect each potentiometer's outside terminals to Arduino 5V and GND.
+  Connect the middle terminal to its assigned analog input.
+- Connect a standard 5V HC-SR04's VCC to Arduino 5V and its GND to GND.
+- The red LED needs its own 220-330 ohm series resistor.
+- Start by testing the unloaded servos. Keep fingers away from moving
+  flippers. Calibrate all angles and mount the flippers so they cannot
+  collide or stall against a mechanical stop.
+- Use a lightweight ball and a gentle incline. A ping-pong ball may be
+  difficult for the sonar to detect; test the collection pocket, background
+  and sensor placement with the actual ball.
+- This is a beginner project. There is deliberately no advanced timing,
+  additional control functions, LCD, interrupts or debouncing in the main game.
+
+LESSON 04 is the first playable game. LESSON 06 includes the complete
+Game Over feature. The final sketch is also provided as a separate .ino.
+
+
+========================================================================
+LESSON 01 - SERVO MOTOR BASICS
+========================================================================
+
+Connect one servo signal to D3. First test it without the flipper attached.
+Introduce Servo.h, the Servo object, attach(), write() and delay().
+Expected result: the servo alternates between 0 and 90 degrees.
+
+--- BEGIN ARDUINO CODE ---
+
+// Lesson objectives:
+// - Introduce the Servo library.
+// - Create a Servo object.
+// - Control the servo position using variables.
+
+#include <Servo.h>
+
+const int servoPin1 = 3;
+
+const int angle1 = 0;
+const int angle2 = 90;
+
+Servo Servo1;
+
+void setup() {
+  Servo1.attach(servoPin1);
+}
+
+void loop() {
+  Servo1.write(angle1);
+  delay(1000);
+
+  Servo1.write(angle2);
+  delay(1000);
+}
+
+--- END ARDUINO CODE ---
+
+
+========================================================================
+LESSON 02 - POTENTIOMETER AND ANALOG INPUT
+========================================================================
+
+Add the first potentiometer on A0. Connect its outside terminals to 5V
+and GND; connect the middle terminal (wiper) to A0.
+Keep the servo at 90 degrees while learning to read the analog input.
+Open Serial Monitor at 9600 baud; turning the potentiometer changes the
+reading approximately from 0 to 1023.
+
+--- BEGIN ARDUINO CODE ---
+
+// Lesson objectives:
+// - Introduce the potentiometer.
+// - Read analog values using analogRead().
+// - Display values in the Serial Monitor.
+
+#include <Servo.h>
+
+const int servoPin1 = 3;
+
+// NEW - Potentiometer
+const int potPin1 = A0;
+
+const int angle1 = 0;
+const int angle2 = 90;
+
+// NEW - Store the analog reading
+int value1;
+
+Servo Servo1;
+
+void setup() {
+  Servo1.attach(servoPin1);
+  Servo1.write(angle2);
+
+  // NEW
+  pinMode(potPin1, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // NEW - Read and display the potentiometer value
+  value1 = analogRead(potPin1);
+  Serial.println(value1);
+
+  delay(20);
+}
+
+--- END ARDUINO CODE ---
+
+
+========================================================================
+LESSON 03 - POTENTIOMETER CONTROLLED SERVO
+========================================================================
+
+Replace the two fixed positions with an adjustable movement range.
+Use map() to convert the analog reading into a commanded servo angle.
+Serial output is no longer needed: demonstrate the result physically.
+The 0-180 degree range is provisional; test the servo unloaded and
+reduce it if the mechanism strains or reaches a physical limit.
+
+--- BEGIN ARDUINO CODE ---
+
+// Lesson objectives:
+// - Introduce the map() function.
+// - Convert an analog reading into a servo angle.
+// - Control the first flipper with a potentiometer.
+
+#include <Servo.h>
+
+const int servoPin1 = 3;
+const int potPin1 = A0;
+
+// NEW - Servo movement range
+const int minAngle1 = 0;
+const int maxAngle1 = 180;
+
+int value1;
+
+// NEW - Store the servo angle
+int angle1;
+
+Servo Servo1;
+
+void setup() {
+  Servo1.attach(servoPin1);
+  pinMode(potPin1, INPUT);
+}
+
+void loop() {
+  value1 = analogRead(potPin1);
+
+  // NEW - Convert the analog reading to a servo angle
+  angle1 = map(value1, 0, 1023, minAngle1, maxAngle1);
+  Servo1.write(angle1);
+
+  delay(20);
+}
+
+--- END ARDUINO CODE ---
+
+
+========================================================================
+LESSON 04 - DUAL SERVO CONTROL
+========================================================================
+
+Add a second potentiometer on A1 and a second servo on D7.
+Power both servos from a suitable external 5V supply with common GND.
+The two servo objects and analog inputs operate independently.
+Use smaller movement ranges for the real flippers. The second map()
+reverses the output range to mirror the first flipper.
+These angles are examples: calibrate both flippers to your actual
+servo horn positions, physical stops and mounting orientation.
+Expected result: you can play the basic mechanical pinball game.
+
+--- BEGIN ARDUINO CODE ---
+
+// Lesson objectives:
+// - Control two servo motors independently.
+// - Read two potentiometers.
+// - Reverse the movement direction of one servo.
+
+#include <Servo.h>
+
+const int servoPin1 = 3;
+const int potPin1 = A0;
+
+// NEW - Second servo and potentiometer
+const int servoPin2 = 7;
+const int potPin2 = A1;
+
+// MODIFIED - Limit the first flipper movement
+const int minAngle1 = 30;
+const int maxAngle1 = 90;
+
+// NEW - Second flipper movement range
+const int minAngle2 = 90;
+const int maxAngle2 = 150;
+
+int value1;
+int angle1;
+
+// NEW
+int value2;
+int angle2;
+
+Servo Servo1;
+
+// NEW - Second servo object
+Servo Servo2;
+
+void setup() {
+  Servo1.attach(servoPin1);
+  pinMode(potPin1, INPUT);
+
+  // NEW
+  Servo2.attach(servoPin2);
+  pinMode(potPin2, INPUT);
+}
+
+void loop() {
+  // Control the first flipper
+  value1 = analogRead(potPin1);
+  angle1 = map(value1, 0, 1023, minAngle1, maxAngle1);
+  Servo1.write(angle1);
+
+  // NEW - Control the second flipper
+  value2 = analogRead(potPin2);
+  angle2 = map(value2, 0, 1023, maxAngle2, minAngle2);
+  Servo2.write(angle2);
+
+  delay(20);
+}
+
+--- END ARDUINO CODE ---
+
+
+========================================================================
+LESSON 05 - PASSIVE BUZZER
+========================================================================
+
+Add a low-current passive piezo buzzer on D9; observe its polarity if marked.
+Demonstrate the tone(pin, frequency, duration) function.
+Arduino plays a short startup sound. The pinball controls remain unchanged.
+A higher-current buzzer needs an appropriate driver; do not assume any
+buzzer can be driven directly from an Arduino pin.
+
+--- BEGIN ARDUINO CODE ---
+
+// Lesson objectives:
+// - Introduce the passive buzzer.
+// - Understand frequency and sound duration.
+// - Introduce the tone() function.
+
+#include <Servo.h>
+
+const int servoPin1 = 3;
+const int potPin1 = A0;
+
+const int servoPin2 = 7;
+const int potPin2 = A1;
+
+// NEW - Passive buzzer
+const int buzzerPin = 9;
+
+const int minAngle1 = 30;
+const int maxAngle1 = 90;
+
+const int minAngle2 = 90;
+const int maxAngle2 = 150;
+
+int value1;
+int angle1;
+
+int value2;
+int angle2;
+
+Servo Servo1;
+Servo Servo2;
+
+void setup() {
+  Servo1.attach(servoPin1);
+  pinMode(potPin1, INPUT);
+
+  Servo2.attach(servoPin2);
+  pinMode(potPin2, INPUT);
+
+  // NEW - Configure the buzzer and play a startup sound
+  pinMode(buzzerPin, OUTPUT);
+  tone(buzzerPin, 1000, 500);
+}
+
+void loop() {
+  // Control the first flipper
+  value1 = analogRead(potPin1);
+  angle1 = map(value1, 0, 1023, minAngle1, maxAngle1);
+  Servo1.write(angle1);
+
+  // Control the second flipper
+  value2 = analogRead(potPin2);
+  angle2 = map(value2, 0, 1023, maxAngle2, minAngle2);
+  Servo2.write(angle2);
+
+  delay(20);
+}
+
+--- END ARDUINO CODE ---
+
+
+========================================================================
+LESSON 06 - COMPLETE MINI PINBALL GAME
+========================================================================
+
+Add a standard 5V HC-SR04 with TRIG on D10 and ECHO on D11.
+Add a red LED on D4 through a 220-330 ohm series resistor.
+Place the sonar near a ball collection pocket where a lost ball stops;
+keep the empty background beyond the selected detection threshold.
+When a valid distance between 2 cm and 10 cm is measured, set gameOver
+to true, turn on the red LED, and play a single half-second sound.
+Both flippers stop receiving new commands and hold their last position.
+Remove the ball from the collection area and press Arduino RESET to play
+again. No additional button, LCD, interrupts or millis() are required.
+Adjust detectionDistance after testing the actual sensor and ball.
+A 70 ms delay is used to separate sonar measurements; flipper control
+is therefore slower than in Lesson 05. Use a gentle slope for this
+beginner version. Faster nonblocking measurement is a future bonus.
+
+--- BEGIN ARDUINO CODE ---
+
+// Lesson objectives:
+// - Introduce the ultrasonic distance sensor.
+// - Use pulseIn() to calculate distance.
+// - Detect a lost ball and end the game.
+// - Use a passive buzzer, LED and a simple game state.
+
+#include <Servo.h>
+
+const int servoPin1 = 3;
+const int potPin1 = A0;
+
+const int servoPin2 = 7;
+const int potPin2 = A1;
+
+const int buzzerPin = 9;
+
+// NEW - Sonar and red LED pins
+const int trigPin = 10;
+const int echoPin = 11;
+const int redLed = 4;
+
+const int minAngle1 = 30;
+const int maxAngle1 = 90;
+
+const int minAngle2 = 90;
+const int maxAngle2 = 150;
+
+// NEW - Ball detection distance in centimeters
+const int detectionDistance = 10;
+
+int value1;
+int angle1;
+
+int value2;
+int angle2;
+
+// NEW - Sonar variables and game state
+long duration;
+float distance;
+
+bool gameOver = false;
+
+Servo Servo1;
+Servo Servo2;
+
+void setup() {
+  Servo1.attach(servoPin1);
+  pinMode(potPin1, INPUT);
+
+  Servo2.attach(servoPin2);
+  pinMode(potPin2, INPUT);
+
+  pinMode(buzzerPin, OUTPUT);
+
+  // NEW - Configure sonar and LED
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(redLed, OUTPUT);
+  digitalWrite(redLed, LOW);
+
+  tone(buzzerPin, 1000, 500);
+}
+
+void loop() {
+
+  // NEW - Only play while the game is running
+  if (gameOver == false) {
+
+    // Control the first flipper
+    value1 = analogRead(potPin1);
+    angle1 = map(value1, 0, 1023, minAngle1, maxAngle1);
+    Servo1.write(angle1);
+
+    // Control the second flipper
+    value2 = analogRead(potPin2);
+    angle2 = map(value2, 0, 1023, maxAngle2, minAngle2);
+    Servo2.write(angle2);
+
+    // NEW - Trigger the sonar
+    digitalWrite(trigPin, LOW);
+    delay(1);
+
+    digitalWrite(trigPin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigPin, LOW);
+
+    // NEW - Measure distance in centimeters
+    duration = pulseIn(echoPin, HIGH, 25000);
+    distance = duration * 0.017;
+
+    // NEW - Detect a lost ball
+    if (duration > 0 && distance >= 2 && distance <= detectionDistance) {
+      gameOver = true;
+
+      digitalWrite(redLed, HIGH);
+      tone(buzzerPin, 1500, 500);
+    }
+  }
+
+  delay(70);
+}
+
+--- END ARDUINO CODE ---
+
+
+========================================================================
+OPTIONAL BONUS LESSON IDEAS
+========================================================================
+
+01 - Restart Button
+02 - Lives and Rounds
+03 - LCD Score Display
+04 - Push Button Flippers
+05 - Faster Sonar Measurement Using millis()
+06 - Scoring Sensors and Additional Obstacles
+
+The main lessons are deliberately kept simple. Bonus lessons are not
+included in this file and can be added later.
+
+Verification: C++ syntax and simulated final control logic were checked
+using mocked Arduino functions. Physical hardware and actual Arduino
+toolchain compilation still require testing.
